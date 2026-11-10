@@ -5,7 +5,7 @@ person as that person's browser events. When a browser request caused it, it als
 to the replay.
 
 - "order charged", "email sent", "invoice failed": the facts only your server knows.
-- A 5xx your API answered, a job that failed: they become errors in Sequential and feed findings like browser errors,
+- A 5xx your API answered, a job that failed: they become errors in Sequential and feed cases, as browser errors do,
   marked "From your server".
 - No dependencies. Node 18 or later. CommonJS and ES modules. Types included.
 
@@ -93,7 +93,7 @@ try {
 }
 
 // A 5xx that your API answered. Send the route TEMPLATE, never the raw path:
-// ids in the path would split one problem into many findings.
+// ids in the path would split one problem into many cases.
 app.use((req, res, next) => {
     res.on('finish', () => {
         sequential.captureHttpError({
@@ -195,13 +195,15 @@ npx -p @usesequential/node sequential changes record \
 - `--kind` is one of release, product, pricing, marketing, incident, company, external or tracking; `--title` is one
   line, at most 140 characters. `--external-id` makes a repeat find the same entry.
 - A release recorded here is a Changes entry. To have Sequential verify fixes against it, also send the release
-  marker (`POST /api/releases` with a `releases:write` token), for example with `sequential releases record`.
+  marker (`POST /api/releases` with a project access token that has the `releases:write` scope), for example with
+  `sequential releases record`.
 - `--dry-run` prints what would be sent and sends nothing. `sequential --help` lists every option.
 - `sequential releases record --version web@2.14` posts that release marker: the version your app now runs, exactly
   as it sends it as its release, which fix verification measures against. It has its own token,
   `SEQUENTIAL_RELEASES_TOKEN`, a project access token (`sq_pat_…`) with the `releases:write` scope, so a deploy step needs no
   right to write the timeline. Options: `--environment`, `--commit-sha`, `--released-at`, `--finding F-12`
-  (repeatable).
+  (repeatable, at most 50). Each `--finding` names a case that this release fixes. The API and the agent tools call a
+  case a finding.
 - The exit code is 0 when Sequential recorded it (or found it already recorded), 1 when it refused or could not be
   reached, and 2 for a mistake in the command.
 
